@@ -2,8 +2,9 @@ import React, { useState } from 'react'
 
 const Form = () => {
   const [biglist, setbiglist] = useState([])
-  const [newlist, setnewlist] = useState("")
+  // const [newlist, setnewlist] = useState("")
   const [editIndex,seteditIndex]=useState(null)
+  const[isEditing,setisEditing]=useState(false)
   const [formdata, setformdata] = useState({
     name: "",
     phone: "",
@@ -19,14 +20,31 @@ const Form = () => {
 
   const handlesubmit = (e) => {
     e.preventDefault()
-    setbiglist([...biglist, formdata])
+    if (isEditing) {
+      const updatetask=[...biglist] //biglist is all things added while form data is what what we currenlty typed inb
+      updatetask[editIndex]=formdata //Replaces the item at position editIndex with the new formdata.
+setbiglist(updatetask)
+setisEditing(false)
+// seteditIndex(null)
+    }
+    else{
+ e.preventDefault()
+  setbiglist([...biglist, formdata])
     setformdata({ name: "", phone: "", image: "", email: "", biography: "" })
 
+    }
+  
   }
 
   const handledelete=(deletedIndex)=>{
 const todelete=biglist.filter((_,index)=>index!==deletedIndex)
 setbiglist(todelete)
+  }
+
+  const handleEdit=(index)=>{
+setformdata(biglist[index]) //put data inside input
+seteditIndex(index) //know index
+setisEditing(true) //we are editing
   }
   return (
     <div className='flex flex-row first:mx-10 items-center'>
@@ -64,8 +82,7 @@ setbiglist(todelete)
 
           <div className='w-full'>
             <button className='bg-yellow-400 w-full py-2 rounded-md font-bold' type='submit'
-              onClick={() => handlesubmit(index)}
-            >Submit</button>
+            >{isEditing?"Save":"Submit"}</button>
           </div>
         </div>
       </form>
@@ -82,7 +99,7 @@ setbiglist(todelete)
               <p>{item.biography}</p>
             </div>
             <div className='flex flex-row  items-center justify-center gap-10 '>
-              <button className='bg-blue-600 px-8 py-2 rounded-md'>Edit</button>
+              <button className='bg-blue-600 px-8 py-2 rounded-md' onClick={()=>handleEdit(index)}>Edit</button>
               <button className='bg-red-600 px-8 py-2 rounded-md' onClick={()=>handledelete(index)}>Delete</button>
             </div>
             </div>
